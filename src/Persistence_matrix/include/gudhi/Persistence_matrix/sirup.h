@@ -154,30 +154,27 @@ class SiRUP_methods {
         itAe = A_entry.end();
         itA--;
         itAe--;
-        bool targetInB = false;
-        bool targetIsZeroCol = false;
         while (itA != A_index.begin()) {
           auto itB = B.begin();
 
           // Case 2.1: target is zero column
           if (R.is_zero_column(*itA)) {
             itB = std::prev(B.end());
+            // Case 2.1.1: the zero column target is a column of B
             if (*itB == *itA) {
               itB--;
-              targetInB = true;
             }
-            targetIsZeroCol = true;
           }
 
           // Case 2.2: target is nonzero column
           else {
             Index k = R.get_pivot(*itA);
-            while ((R.get_pivot(*itA) > k) && (R.get_pivot(*itB) != -1)) {
+            while ((R.get_pivot(*itB) > k) && (R.get_pivot(*itB) != -1)) {
               itB++;
             }
+            // Case 2.2.1: the nonzero column target is a column of B
             if (*itB == M::get_row_index(*itA)) {
               itB--;
-              targetInB = true;
             }
           }
 
@@ -221,6 +218,7 @@ class SiRUP_methods {
     for (Index columnIndex : removedColumns) {
       R.erase_empty_column(columnIndex - shift);
       U.erase_empty_column(columnIndex - shift);
+      RU.remove_last();
       shift++;
     }
 
